@@ -159,6 +159,16 @@ def calculate_break_even_units(
     return whole_units if raw_units == whole_units else whole_units + 1
 
 
+def calculate_markup_percentage(
+    cost: Union[int, float],
+    selling_price: Union[int, float],
+) -> float:
+    """Compute markup percentage ((selling_price - cost) / cost * 100) for a positive unit cost."""
+    if cost <= 0 or selling_price < 0:
+        raise ValueError("cost must be positive and selling_price non-negative")
+    return round(((float(selling_price) - float(cost)) / float(cost)) * 100.0, 2)
+
+
 
 
 
