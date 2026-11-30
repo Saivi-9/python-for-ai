@@ -10,6 +10,7 @@ from helpers import (
     apply_discount,
     calculate_break_even_units,
     calculate_compound_annual_growth_rate,
+    calculate_markup_percentage,
     calculate_profit_margin,
     calculate_return_on_investment,
     calculate_tax_and_grand_total,
@@ -21,9 +22,11 @@ from leetcode import (
     analyze_student_grades,
     cosine_similarity_1d,
     dot_product_1d,
+    elu_1d,
     euclidean_distance_1d,
     filter_negative_numbers,
     find_largest_without_max,
+    jaccard_similarity_sets,
     leaky_relu_1d,
     manhattan_distance_1d,
     max_customer_wealth,
@@ -138,6 +141,12 @@ def test_manhattan_distance_tanh_and_break_even():
     assert manhattan_distance_1d([1.0, 2.0, 3.0], [4.0, 0.0, 5.0]) == 7.0
     assert tanh_1d([0.0]) == [0.0]
     assert calculate_break_even_units(1000.0, unit_price=50.0, unit_variable_cost=30.0) == 50
+
+
+def test_jaccard_similarity_elu_and_markup():
+    assert jaccard_similarity_sets(["py", "cpp", "ts"], ["py", "ts", "rust"]) == 0.5
+    assert elu_1d([0.0, 2.5], alpha=1.0) == [0.0, 2.5]
+    assert calculate_markup_percentage(80.0, 120.0) == 50.0
 
 
 

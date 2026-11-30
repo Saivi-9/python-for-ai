@@ -204,6 +204,26 @@ def tanh_1d(values: List[float]) -> List[float]:
     return [round(math.tanh(float(x)), 4) for x in values]
 
 
+def jaccard_similarity_sets(items_a: List[object], items_b: List[object]) -> float:
+    """Compute Jaccard similarity |A ∩ B| / |A ∪ B| between two collections."""
+    set_a = set(items_a)
+    set_b = set(items_b)
+    union_size = len(set_a | set_b)
+    if union_size == 0:
+        return 1.0
+    return round(len(set_a & set_b) / union_size, 4)
+
+
+def elu_1d(values: List[float], alpha: float = 1.0) -> List[float]:
+    """Apply the Exponential Linear Unit (ELU) activation function element-wise."""
+    if alpha < 0.0:
+        raise ValueError("alpha must be non-negative")
+    return [
+        round(float(x) if float(x) >= 0.0 else alpha * (math.exp(float(x)) - 1.0), 4)
+        for x in values
+    ]
+
+
 
 
 
