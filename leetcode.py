@@ -224,6 +224,29 @@ def elu_1d(values: List[float], alpha: float = 1.0) -> List[float]:
     ]
 
 
+def dice_coefficient_sets(items_a: List[object], items_b: List[object]) -> float:
+    """Compute Sorensen-Dice similarity 2|A ∩ B| / (|A| + |B|) between two collections."""
+    set_a = set(items_a)
+    set_b = set(items_b)
+    denom = len(set_a) + len(set_b)
+    if denom == 0:
+        return 1.0
+    return round((2.0 * len(set_a & set_b)) / denom, 4)
+
+
+def swish_1d(values: List[float], beta: float = 1.0) -> List[float]:
+    """Apply the Swish/SiLU activation function x / (1 + exp(-beta * x)) element-wise."""
+    if beta <= 0.0:
+        raise ValueError("beta must be positive")
+    result: List[float] = []
+    for raw in values:
+        x = float(raw)
+        z = -beta * x
+        sig = 1.0 / (1.0 + math.exp(z)) if z <= 700.0 else 0.0
+        result.append(round(x * sig, 4))
+    return result
+
+
 
 
 

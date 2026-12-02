@@ -169,6 +169,25 @@ def calculate_markup_percentage(
     return round(((float(selling_price) - float(cost)) / float(cost)) * 100.0, 2)
 
 
+def calculate_unit_contribution_margin(
+    unit_price: Union[int, float],
+    unit_variable_cost: Union[int, float],
+) -> Dict[str, float]:
+    """Compute unit contribution margin and contribution margin ratio (%) for a positive unit price."""
+    if unit_price <= 0 or unit_variable_cost < 0:
+        raise ValueError("unit_price must be positive and unit_variable_cost non-negative")
+    price = round(float(unit_price), 2)
+    var_cost = round(float(unit_variable_cost), 2)
+    margin = round(price - var_cost, 2)
+    ratio_pct = round((margin / price) * 100.0, 2)
+    return {
+        "unit_price": price,
+        "unit_variable_cost": var_cost,
+        "contribution_margin": margin,
+        "contribution_margin_ratio_pct": ratio_pct,
+    }
+
+
 
 
 

@@ -15,12 +15,14 @@ from helpers import (
     calculate_return_on_investment,
     calculate_tax_and_grand_total,
     calculate_total,
+    calculate_unit_contribution_margin,
     format_currency,
     summarize_sales_records,
 )
 from leetcode import (
     analyze_student_grades,
     cosine_similarity_1d,
+    dice_coefficient_sets,
     dot_product_1d,
     elu_1d,
     euclidean_distance_1d,
@@ -39,6 +41,7 @@ from leetcode import (
     running_sum_1d,
     sigmoid_1d,
     softmax_1d,
+    swish_1d,
     tanh_1d,
     two_sum_indices,
     z_score_standardize,
@@ -147,6 +150,15 @@ def test_jaccard_similarity_elu_and_markup():
     assert jaccard_similarity_sets(["py", "cpp", "ts"], ["py", "ts", "rust"]) == 0.5
     assert elu_1d([0.0, 2.5], alpha=1.0) == [0.0, 2.5]
     assert calculate_markup_percentage(80.0, 120.0) == 50.0
+
+
+def test_dice_swish_and_unit_contribution_margin():
+    assert dice_coefficient_sets(["py", "cpp", "ts"], ["py", "ts", "rust"]) == 0.6667
+    assert dice_coefficient_sets([], []) == 1.0
+    assert swish_1d([0.0, 2.0], beta=1.0) == [0.0, 1.7616]
+    ucm = calculate_unit_contribution_margin(unit_price=80.0, unit_variable_cost=52.0)
+    assert ucm["contribution_margin"] == 28.0
+    assert ucm["contribution_margin_ratio_pct"] == 35.0
 
 
 
