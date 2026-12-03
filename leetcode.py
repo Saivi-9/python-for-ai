@@ -247,6 +247,28 @@ def swish_1d(values: List[float], beta: float = 1.0) -> List[float]:
     return result
 
 
+def cosine_distance_1d(vec_a: List[float], vec_b: List[float]) -> float:
+    """Compute cosine distance (1 - cosine_similarity) between two non-zero 1D vectors."""
+    if len(vec_a) != len(vec_b) or not vec_a:
+        raise ValueError("vec_a and vec_b must be non-empty and of equal length")
+    norm_a = math.sqrt(sum(float(a) * float(a) for a in vec_a))
+    norm_b = math.sqrt(sum(float(b) * float(b) for b in vec_b))
+    if norm_a == 0.0 or norm_b == 0.0:
+        raise ValueError("vec_a and vec_b must have non-zero norms")
+    dot = sum(float(a) * float(b) for a, b in zip(vec_a, vec_b))
+    similarity = max(-1.0, min(1.0, dot / (norm_a * norm_b)))
+    return round(1.0 - similarity, 4)
+
+
+def gelu_1d(values: List[float]) -> List[float]:
+    """Apply the exact Gaussian Error Linear Unit (GELU) activation element-wise."""
+    inv_sqrt2 = 1.0 / math.sqrt(2.0)
+    return [
+        round(0.5 * float(x) * (1.0 + math.erf(float(x) * inv_sqrt2)), 4)
+        for x in values
+    ]
+
+
 
 
 
