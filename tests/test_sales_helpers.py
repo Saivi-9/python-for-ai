@@ -1,3 +1,4 @@
+import pytest
 import sys
 from pathlib import Path
 
@@ -13,6 +14,7 @@ from helpers import (
     calculate_markup_percentage,
     calculate_profit_margin,
     calculate_return_on_investment,
+    calculate_selling_price_for_target_margin,
     calculate_tax_and_grand_total,
     calculate_total,
     calculate_unit_contribution_margin,
@@ -21,6 +23,7 @@ from helpers import (
 )
 from leetcode import (
     analyze_student_grades,
+    cosine_distance_1d,
     cosine_similarity_1d,
     dice_coefficient_sets,
     dot_product_1d,
@@ -28,6 +31,7 @@ from leetcode import (
     euclidean_distance_1d,
     filter_negative_numbers,
     find_largest_without_max,
+    gelu_1d,
     jaccard_similarity_sets,
     leaky_relu_1d,
     manhattan_distance_1d,
@@ -159,6 +163,27 @@ def test_dice_swish_and_unit_contribution_margin():
     ucm = calculate_unit_contribution_margin(unit_price=80.0, unit_variable_cost=52.0)
     assert ucm["contribution_margin"] == 28.0
     assert ucm["contribution_margin_ratio_pct"] == 35.0
+
+
+def test_cosine_distance_gelu_and_target_margin():
+    assert cosine_distance_1d([1.0, 0.0], [1.0, 0.0]) == 0.0
+    assert cosine_distance_1d([1.0, 0.0], [0.0, 1.0]) == 1.0
+    assert cosine_distance_1d([1.0, 0.0], [-1.0, 0.0]) == 2.0
+    with pytest.raises(ValueError):
+        cosine_distance_1d([0.0, 0.0], [1.0, 0.0])
+    with pytest.raises(ValueError):
+        cosine_distance_1d([1.0], [1.0, 2.0])
+
+    assert gelu_1d([]) == []
+    assert gelu_1d([-1.0, 0.0, 1.0]) == [-0.1587, 0.0, 0.8413]
+
+    assert calculate_selling_price_for_target_margin(60.0, 25.0) == 80.0
+    assert calculate_selling_price_for_target_margin(0.0, 20.0) == 0.0
+    assert calculate_selling_price_for_target_margin(50.0, 0.0) == 50.0
+    with pytest.raises(ValueError):
+        calculate_selling_price_for_target_margin(-5.0, 20.0)
+    with pytest.raises(ValueError):
+        calculate_selling_price_for_target_margin(50.0, 100.0)
 
 
 

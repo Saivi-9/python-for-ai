@@ -188,6 +188,19 @@ def calculate_unit_contribution_margin(
     }
 
 
+def calculate_selling_price_for_target_margin(
+    cost: Union[int, float],
+    target_margin_pct: float,
+) -> float:
+    """Compute selling price needed to achieve target gross margin % in [0.0, 100.0)."""
+    if cost < 0:
+        raise ValueError("cost must be non-negative")
+    if target_margin_pct < 0.0 or target_margin_pct >= 100.0:
+        raise ValueError("target_margin_pct must be in [0.0, 100.0)")
+    margin_fraction = float(target_margin_pct) / 100.0
+    return round(float(cost) / (1.0 - margin_fraction), 2)
+
+
 
 
 
