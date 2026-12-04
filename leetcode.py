@@ -269,6 +269,28 @@ def gelu_1d(values: List[float]) -> List[float]:
     ]
 
 
+def chebyshev_distance_1d(vec_a: List[float], vec_b: List[float]) -> float:
+    """Compute the L-infinity Chebyshev distance max(|a_i - b_i|) between two equal-length vectors."""
+    if len(vec_a) != len(vec_b) or not vec_a:
+        raise ValueError("vec_a and vec_b must be non-empty and of equal length")
+    return round(max(abs(float(a) - float(b)) for a, b in zip(vec_a, vec_b)), 4)
+
+
+def mish_1d(values: List[float]) -> List[float]:
+    """Apply the Mish activation function x * tanh(ln(1 + exp(x))) element-wise."""
+    result: List[float] = []
+    for raw in values:
+        x = float(raw)
+        if x > 20.0:
+            softplus = x
+        elif x < -20.0:
+            softplus = math.exp(x)
+        else:
+            softplus = math.log1p(math.exp(x))
+        result.append(round(x * math.tanh(softplus), 4))
+    return result
+
+
 
 
 

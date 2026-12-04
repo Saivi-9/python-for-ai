@@ -201,6 +201,26 @@ def calculate_selling_price_for_target_margin(
     return round(float(cost) / (1.0 - margin_fraction), 2)
 
 
+def calculate_discounted_profit_margin(
+    unit_price: Union[int, float],
+    unit_cost: Union[int, float],
+    discount_pct: float = 0.0,
+) -> Dict[str, float]:
+    """Compute discounted selling price, net unit profit, and realized margin % after discount."""
+    if unit_price <= 0 or unit_cost < 0:
+        raise ValueError("unit_price must be positive and unit_cost non-negative")
+    if discount_pct < 0.0 or discount_pct >= 100.0:
+        raise ValueError("discount_pct must be in [0.0, 100.0)")
+    discounted_price = round(float(unit_price) * (1.0 - float(discount_pct) / 100.0), 2)
+    net_profit = round(discounted_price - float(unit_cost), 2)
+    margin_pct = round((net_profit / discounted_price) * 100.0, 2) if discounted_price > 0 else 0.0
+    return {
+        "discounted_price": discounted_price,
+        "net_profit": net_profit,
+        "margin_pct": margin_pct,
+    }
+
+
 
 
 

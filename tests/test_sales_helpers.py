@@ -11,6 +11,7 @@ from helpers import (
     apply_discount,
     calculate_break_even_units,
     calculate_compound_annual_growth_rate,
+    calculate_discounted_profit_margin,
     calculate_markup_percentage,
     calculate_profit_margin,
     calculate_return_on_investment,
@@ -23,6 +24,7 @@ from helpers import (
 )
 from leetcode import (
     analyze_student_grades,
+    chebyshev_distance_1d,
     cosine_distance_1d,
     cosine_similarity_1d,
     dice_coefficient_sets,
@@ -38,6 +40,7 @@ from leetcode import (
     max_customer_wealth,
     mean_absolute_error,
     min_max_normalize,
+    mish_1d,
     moving_average,
     multiply,
     relu_1d,
@@ -184,6 +187,26 @@ def test_cosine_distance_gelu_and_target_margin():
         calculate_selling_price_for_target_margin(-5.0, 20.0)
     with pytest.raises(ValueError):
         calculate_selling_price_for_target_margin(50.0, 100.0)
+
+
+def test_chebyshev_mish_and_discounted_profit_margin():
+    assert chebyshev_distance_1d([1.0, 5.0, -2.0], [4.0, 1.0, 0.0]) == 4.0
+    with pytest.raises(ValueError):
+        chebyshev_distance_1d([], [])
+    with pytest.raises(ValueError):
+        chebyshev_distance_1d([1.0], [1.0, 2.0])
+
+    assert mish_1d([]) == []
+    assert mish_1d([0.0, 1.0, -1.0, 25.0, -25.0]) == [0.0, 0.8651, -0.3034, 25.0, -0.0]
+
+    margin = calculate_discounted_profit_margin(unit_price=100.0, unit_cost=60.0, discount_pct=20.0)
+    assert margin["discounted_price"] == 80.0
+    assert margin["net_profit"] == 20.0
+    assert margin["margin_pct"] == 25.0
+    with pytest.raises(ValueError):
+        calculate_discounted_profit_margin(0.0, 10.0, 10.0)
+    with pytest.raises(ValueError):
+        calculate_discounted_profit_margin(100.0, 50.0, 100.0)
 
 
 
