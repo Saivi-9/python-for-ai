@@ -221,6 +221,30 @@ def calculate_discounted_profit_margin(
     }
 
 
+def calculate_net_revenue_after_returns(
+    gross_revenue: Union[int, float],
+    returns_amount: Union[int, float],
+    discounts_amount: Union[int, float] = 0.0,
+) -> Dict[str, float]:
+    """Compute net revenue, total deductions, and return rate % from gross sales figures."""
+    if gross_revenue < 0 or returns_amount < 0 or discounts_amount < 0:
+        raise ValueError("gross_revenue, returns_amount, and discounts_amount must be non-negative")
+    gross = round(float(gross_revenue), 2)
+    returns = round(float(returns_amount), 2)
+    discounts = round(float(discounts_amount), 2)
+    deductions = round(returns + discounts, 2)
+    if deductions > gross:
+        raise ValueError("Total returns and discounts cannot exceed gross_revenue")
+    net_rev = round(gross - deductions, 2)
+    return_rate_pct = round((returns / gross) * 100.0, 2) if gross > 0 else 0.0
+    return {
+        "gross_revenue": gross,
+        "total_deductions": deductions,
+        "net_revenue": net_rev,
+        "return_rate_pct": return_rate_pct,
+    }
+
+
 
 
 

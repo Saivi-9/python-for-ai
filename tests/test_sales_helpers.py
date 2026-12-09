@@ -13,6 +13,7 @@ from helpers import (
     calculate_compound_annual_growth_rate,
     calculate_discounted_profit_margin,
     calculate_markup_percentage,
+    calculate_net_revenue_after_returns,
     calculate_profit_margin,
     calculate_return_on_investment,
     calculate_selling_price_for_target_margin,
@@ -34,6 +35,7 @@ from leetcode import (
     filter_negative_numbers,
     find_largest_without_max,
     gelu_1d,
+    huber_loss_1d,
     jaccard_similarity_sets,
     leaky_relu_1d,
     manhattan_distance_1d,
@@ -48,6 +50,7 @@ from leetcode import (
     running_sum_1d,
     sigmoid_1d,
     softmax_1d,
+    softplus_1d,
     swish_1d,
     tanh_1d,
     two_sum_indices,
@@ -207,6 +210,25 @@ def test_chebyshev_mish_and_discounted_profit_margin():
         calculate_discounted_profit_margin(0.0, 10.0, 10.0)
     with pytest.raises(ValueError):
         calculate_discounted_profit_margin(100.0, 50.0, 100.0)
+
+
+def test_softplus_huber_and_net_revenue():
+    assert softplus_1d([]) == []
+    assert softplus_1d([0.0, 25.0, -25.0]) == [0.6931, 25.0, 0.0]
+
+    assert huber_loss_1d([1.0, 2.0, 5.0], [1.0, 2.5, 2.0], delta=1.0) == 0.875
+    with pytest.raises(ValueError):
+        huber_loss_1d([], [])
+    with pytest.raises(ValueError):
+        huber_loss_1d([1.0], [1.0], delta=0.0)
+
+    net = calculate_net_revenue_after_returns(1000.0, returns_amount=150.0, discounts_amount=50.0)
+    assert net["gross_revenue"] == 1000.0
+    assert net["total_deductions"] == 200.0
+    assert net["net_revenue"] == 800.0
+    assert net["return_rate_pct"] == 15.0
+    with pytest.raises(ValueError):
+        calculate_net_revenue_after_returns(100.0, returns_amount=80.0, discounts_amount=30.0)
 
 
 

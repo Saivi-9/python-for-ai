@@ -291,6 +291,37 @@ def mish_1d(values: List[float]) -> List[float]:
     return result
 
 
+def softplus_1d(values: List[float]) -> List[float]:
+    """Apply the numerically stable Softplus activation ln(1 + exp(x)) element-wise."""
+    result: List[float] = []
+    for raw in values:
+        x = float(raw)
+        if x > 20.0:
+            val = x
+        elif x < -20.0:
+            val = math.exp(x)
+        else:
+            val = math.log1p(math.exp(x))
+        result.append(round(val, 4))
+    return result
+
+
+def huber_loss_1d(y_true: List[float], y_pred: List[float], delta: float = 1.0) -> float:
+    """Compute mean Huber regression loss with transition threshold delta > 0."""
+    if len(y_true) != len(y_pred) or not y_true:
+        raise ValueError("y_true and y_pred must be non-empty and of equal length")
+    if delta <= 0.0:
+        raise ValueError("delta must be positive")
+    total = 0.0
+    for t, p in zip(y_true, y_pred):
+        err = abs(float(t) - float(p))
+        if err <= delta:
+            total += 0.5 * err * err
+        else:
+            total += delta * (err - 0.5 * delta)
+    return round(total / len(y_true), 4)
+
+
 
 
 
