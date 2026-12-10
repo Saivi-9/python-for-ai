@@ -291,6 +291,41 @@ def mish_1d(values: List[float]) -> List[float]:
     return result
 
 
+def kl_divergence_1d(p: List[float], q: List[float]) -> float:
+    """Compute discrete Kullback-Leibler divergence sum(p_i * ln(p_i / q_i)) in nats."""
+    if len(p) != len(q) or not p:
+        raise ValueError("p and q must be non-empty and of equal length")
+    p_vals = [float(x) for x in p]
+    q_vals = [float(y) for y in q]
+    if any(x < 0.0 for x in p_vals) or any(y < 0.0 for y in q_vals):
+        raise ValueError("p and q must contain non-negative probabilities")
+    if abs(sum(p_vals) - 1.0) > 1e-3 or abs(sum(q_vals) - 1.0) > 1e-3:
+        raise ValueError("p and q must each sum to 1.0")
+    total = 0.0
+    for pi, qi in zip(p_vals, q_vals):
+        if pi == 0.0:
+            continue
+        if qi <= 0.0:
+            raise ValueError("q must be strictly positive wherever p is positive")
+        total += pi * math.log(pi / qi)
+    return round(total, 4)
+
+
+def selu_1d(values: List[float]) -> List[float]:
+    """Apply the Scaled Exponential Linear Unit (SELU) activation element-wise."""
+    lam = 1.0507009873554804934193349852946
+    alpha = 1.6732632423543772848170429916717
+    result: List[float] = []
+    for raw in values:
+        x = float(raw)
+        if x >= 0.0:
+            val = lam * x
+        else:
+            val = lam * alpha * math.expm1(x)
+        result.append(round(val, 4))
+    return result
+
+
 
 
 

@@ -221,6 +221,25 @@ def calculate_discounted_profit_margin(
     }
 
 
+def calculate_gross_margin_roi(
+    gross_margin_dollars: Union[int, float],
+    average_inventory_cost: Union[int, float],
+) -> Dict[str, float]:
+    """Compute Gross Margin Return on Investment (GMROI) ratio and percentage."""
+    if average_inventory_cost <= 0:
+        raise ValueError("average_inventory_cost must be positive")
+    gm = round(float(gross_margin_dollars), 2)
+    inv_cost = round(float(average_inventory_cost), 2)
+    gmroi_ratio = round(float(gross_margin_dollars) / float(average_inventory_cost), 2)
+    gmroi_pct = round((float(gross_margin_dollars) / float(average_inventory_cost)) * 100.0, 2)
+    return {
+        "gross_margin_dollars": gm,
+        "average_inventory_cost": inv_cost,
+        "gmroi_ratio": gmroi_ratio,
+        "gmroi_pct": gmroi_pct,
+    }
+
+
 
 
 
