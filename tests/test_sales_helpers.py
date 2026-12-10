@@ -12,6 +12,7 @@ from helpers import (
     calculate_break_even_units,
     calculate_compound_annual_growth_rate,
     calculate_discounted_profit_margin,
+    calculate_gross_margin_roi,
     calculate_markup_percentage,
     calculate_profit_margin,
     calculate_return_on_investment,
@@ -35,6 +36,7 @@ from leetcode import (
     find_largest_without_max,
     gelu_1d,
     jaccard_similarity_sets,
+    kl_divergence_1d,
     leaky_relu_1d,
     manhattan_distance_1d,
     max_customer_wealth,
@@ -46,6 +48,7 @@ from leetcode import (
     relu_1d,
     root_mean_squared_error,
     running_sum_1d,
+    selu_1d,
     sigmoid_1d,
     softmax_1d,
     swish_1d,
@@ -207,6 +210,38 @@ def test_chebyshev_mish_and_discounted_profit_margin():
         calculate_discounted_profit_margin(0.0, 10.0, 10.0)
     with pytest.raises(ValueError):
         calculate_discounted_profit_margin(100.0, 50.0, 100.0)
+
+
+def test_kl_divergence_selu_and_gross_margin_roi():
+    assert kl_divergence_1d([0.5, 0.5], [0.5, 0.5]) == 0.0
+    assert kl_divergence_1d([0.5, 0.5], [0.25, 0.75]) == 0.1438
+    assert kl_divergence_1d([0.0, 1.0], [0.5, 0.5]) == 0.6931
+    with pytest.raises(ValueError):
+        kl_divergence_1d([], [])
+    with pytest.raises(ValueError):
+        kl_divergence_1d([0.5, 0.5], [0.5])
+    with pytest.raises(ValueError):
+        kl_divergence_1d([-0.1, 1.1], [0.5, 0.5])
+    with pytest.raises(ValueError):
+        kl_divergence_1d([0.4, 0.4], [0.5, 0.5])
+    with pytest.raises(ValueError):
+        kl_divergence_1d([0.5, 0.5], [0.0, 1.0])
+
+    assert selu_1d([]) == []
+    assert selu_1d([-100.0, -1.0, 0.0, 1.0]) == [-1.7581, -1.1113, 0.0, 1.0507]
+
+    gmroi = calculate_gross_margin_roi(gross_margin_dollars=18000.0, average_inventory_cost=6000.0)
+    assert gmroi["gross_margin_dollars"] == 18000.0
+    assert gmroi["average_inventory_cost"] == 6000.0
+    assert gmroi["gmroi_ratio"] == 3.0
+    assert gmroi["gmroi_pct"] == 300.0
+    loss_gmroi = calculate_gross_margin_roi(-1500.0, 5000.0)
+    assert loss_gmroi["gmroi_ratio"] == -0.3
+    assert loss_gmroi["gmroi_pct"] == -30.0
+    with pytest.raises(ValueError):
+        calculate_gross_margin_roi(1000.0, 0.0)
+    with pytest.raises(ValueError):
+        calculate_gross_margin_roi(1000.0, -250.0)
 
 
 
