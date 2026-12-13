@@ -264,6 +264,27 @@ def calculate_net_revenue_after_returns(
     }
 
 
+def calculate_customer_lifetime_value(
+    average_order_value: Union[int, float],
+    purchase_frequency_per_year: Union[int, float],
+    retention_years: Union[int, float],
+    gross_margin_pct: float = 100.0,
+) -> Dict[str, float]:
+    """Compute annual customer revenue, gross CLV, and gross-margin-adjusted CLV."""
+    if average_order_value < 0 or purchase_frequency_per_year < 0 or retention_years < 0:
+        raise ValueError("average_order_value, purchase_frequency_per_year, and retention_years must be non-negative")
+    if gross_margin_pct < 0.0 or gross_margin_pct > 100.0:
+        raise ValueError("gross_margin_pct must be between 0.0 and 100.0")
+    annual_rev = round(float(average_order_value) * float(purchase_frequency_per_year), 2)
+    gross_clv = round(annual_rev * float(retention_years), 2)
+    margin_clv = round(gross_clv * (float(gross_margin_pct) / 100.0), 2)
+    return {
+        "annual_revenue": annual_rev,
+        "gross_clv": gross_clv,
+        "margin_adjusted_clv": margin_clv,
+    }
+
+
 
 
 

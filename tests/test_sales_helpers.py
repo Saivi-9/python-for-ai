@@ -11,6 +11,7 @@ from helpers import (
     apply_discount,
     calculate_break_even_units,
     calculate_compound_annual_growth_rate,
+    calculate_customer_lifetime_value,
     calculate_discounted_profit_margin,
     calculate_gross_margin_roi,
     calculate_markup_percentage,
@@ -36,8 +37,10 @@ from leetcode import (
     filter_negative_numbers,
     find_largest_without_max,
     gelu_1d,
+    hard_swish_1d,
     huber_loss_1d,
     jaccard_similarity_sets,
+    jensen_shannon_divergence_1d,
     kl_divergence_1d,
     leaky_relu_1d,
     manhattan_distance_1d,
@@ -264,6 +267,27 @@ def test_softplus_huber_and_net_revenue():
     assert net["return_rate_pct"] == 15.0
     with pytest.raises(ValueError):
         calculate_net_revenue_after_returns(100.0, returns_amount=80.0, discounts_amount=30.0)
+
+
+def test_hard_swish_jsd_and_clv():
+    assert hard_swish_1d([]) == []
+    assert hard_swish_1d([-4.0, -3.0, 0.0, 3.0, 6.0]) == [-0.0, -0.0, 0.0, 3.0, 6.0]
+
+    assert jensen_shannon_divergence_1d([0.5, 0.5], [0.5, 0.5]) == 0.0
+    assert jensen_shannon_divergence_1d([1.0, 0.0], [0.0, 1.0]) == 0.6931
+    with pytest.raises(ValueError):
+        jensen_shannon_divergence_1d([0.5, 0.5], [0.5])
+    with pytest.raises(ValueError):
+        jensen_shannon_divergence_1d([0.3, 0.3], [0.5, 0.5])
+
+    clv = calculate_customer_lifetime_value(120.0, 4.0, 3.0, gross_margin_pct=40.0)
+    assert clv["annual_revenue"] == 480.0
+    assert clv["gross_clv"] == 1440.0
+    assert clv["margin_adjusted_clv"] == 576.0
+    with pytest.raises(ValueError):
+        calculate_customer_lifetime_value(-10.0, 2.0, 2.0)
+    with pytest.raises(ValueError):
+        calculate_customer_lifetime_value(50.0, 2.0, 2.0, gross_margin_pct=120.0)
 
 
 

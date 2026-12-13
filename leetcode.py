@@ -357,6 +357,36 @@ def huber_loss_1d(y_true: List[float], y_pred: List[float], delta: float = 1.0) 
     return round(total / len(y_true), 4)
 
 
+def hard_swish_1d(values: List[float]) -> List[float]:
+    """Apply the MobileNetV3 Hard-Swish activation x * min(max(x + 3, 0), 6) / 6 element-wise."""
+    result: List[float] = []
+    for raw in values:
+        x = float(raw)
+        gate = min(max(x + 3.0, 0.0), 6.0) / 6.0
+        result.append(round(x * gate, 4))
+    return result
+
+
+def jensen_shannon_divergence_1d(p: List[float], q: List[float]) -> float:
+    """Compute symmetric Jensen-Shannon divergence 0.5 * KL(P||M) + 0.5 * KL(Q||M) in nats."""
+    if len(p) != len(q) or not p:
+        raise ValueError("p and q must be non-empty and of equal length")
+    p_vals = [float(x) for x in p]
+    q_vals = [float(y) for y in q]
+    if any(x < 0.0 for x in p_vals) or any(y < 0.0 for y in q_vals):
+        raise ValueError("p and q must contain non-negative probabilities")
+    if abs(sum(p_vals) - 1.0) > 1e-3 or abs(sum(q_vals) - 1.0) > 1e-3:
+        raise ValueError("p and q must each sum to 1.0")
+    m_vals = [0.5 * (pi + qi) for pi, qi in zip(p_vals, q_vals)]
+    total = 0.0
+    for pi, qi, mi in zip(p_vals, q_vals, m_vals):
+        if pi > 0.0:
+            total += 0.5 * pi * math.log(pi / mi)
+        if qi > 0.0:
+            total += 0.5 * qi * math.log(qi / mi)
+    return round(total, 4)
+
+
 
 
 
