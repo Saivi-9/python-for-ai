@@ -285,6 +285,22 @@ def calculate_customer_lifetime_value(
     }
 
 
+def calculate_cac_payback_months(
+    customer_acquisition_cost: Union[int, float],
+    monthly_revenue_per_customer: Union[int, float],
+    gross_margin_pct: float = 100.0,
+) -> float:
+    """Compute CAC payback period in months given monthly revenue per customer and gross margin %."""
+    if customer_acquisition_cost < 0:
+        raise ValueError("customer_acquisition_cost must be non-negative")
+    if monthly_revenue_per_customer <= 0:
+        raise ValueError("monthly_revenue_per_customer must be positive")
+    if gross_margin_pct <= 0.0 or gross_margin_pct > 100.0:
+        raise ValueError("gross_margin_pct must be in (0.0, 100.0]")
+    monthly_gross_profit = float(monthly_revenue_per_customer) * (float(gross_margin_pct) / 100.0)
+    return round(float(customer_acquisition_cost) / monthly_gross_profit, 2)
+
+
 
 
 
