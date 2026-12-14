@@ -387,6 +387,26 @@ def jensen_shannon_divergence_1d(p: List[float], q: List[float]) -> float:
     return round(total, 4)
 
 
+def hard_sigmoid_1d(values: List[float]) -> List[float]:
+    """Apply the piecewise-linear Hard-Sigmoid activation min(max((x + 3) / 6, 0), 1) element-wise."""
+    return [round(min(max((float(x) + 3.0) / 6.0, 0.0), 1.0), 4) for x in values]
+
+
+def brier_score_1d(y_true: List[int], y_prob: List[float]) -> float:
+    """Compute Brier probability calibration score mean((y_prob - y_true)^2) for binary targets."""
+    if len(y_true) != len(y_prob) or not y_true:
+        raise ValueError("y_true and y_prob must be non-empty and of equal length")
+    total = 0.0
+    for y, p in zip(y_true, y_prob):
+        if y not in (0, 1):
+            raise ValueError("y_true must contain only binary values 0 or 1")
+        pf = float(p)
+        if pf < 0.0 or pf > 1.0:
+            raise ValueError("y_prob values must be in [0.0, 1.0]")
+        total += (pf - float(y)) ** 2
+    return round(total / len(y_true), 4)
+
+
 
 
 

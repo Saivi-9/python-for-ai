@@ -10,6 +10,7 @@ from helpers import (
     apply_bulk_discount,
     apply_discount,
     calculate_break_even_units,
+    calculate_cac_payback_months,
     calculate_compound_annual_growth_rate,
     calculate_customer_lifetime_value,
     calculate_discounted_profit_margin,
@@ -27,6 +28,7 @@ from helpers import (
 )
 from leetcode import (
     analyze_student_grades,
+    brier_score_1d,
     chebyshev_distance_1d,
     cosine_distance_1d,
     cosine_similarity_1d,
@@ -37,6 +39,7 @@ from leetcode import (
     filter_negative_numbers,
     find_largest_without_max,
     gelu_1d,
+    hard_sigmoid_1d,
     hard_swish_1d,
     huber_loss_1d,
     jaccard_similarity_sets,
@@ -288,6 +291,29 @@ def test_hard_swish_jsd_and_clv():
         calculate_customer_lifetime_value(-10.0, 2.0, 2.0)
     with pytest.raises(ValueError):
         calculate_customer_lifetime_value(50.0, 2.0, 2.0, gross_margin_pct=120.0)
+
+
+def test_hard_sigmoid_brier_and_cac_payback():
+    assert hard_sigmoid_1d([]) == []
+    assert hard_sigmoid_1d([-4.0, -3.0, 0.0, 3.0, 5.0]) == [0.0, 0.0, 0.5, 1.0, 1.0]
+
+    assert brier_score_1d([1, 0, 1, 0], [1.0, 0.0, 1.0, 0.0]) == 0.0
+    assert brier_score_1d([1, 0], [0.8, 0.2]) == 0.04
+    with pytest.raises(ValueError):
+        brier_score_1d([], [])
+    with pytest.raises(ValueError):
+        brier_score_1d([2], [0.5])
+    with pytest.raises(ValueError):
+        brier_score_1d([1], [1.2])
+
+    assert calculate_cac_payback_months(600.0, 100.0, gross_margin_pct=80.0) == 7.5
+    assert calculate_cac_payback_months(0.0, 50.0, gross_margin_pct=50.0) == 0.0
+    with pytest.raises(ValueError):
+        calculate_cac_payback_months(-10.0, 50.0)
+    with pytest.raises(ValueError):
+        calculate_cac_payback_months(100.0, 0.0)
+    with pytest.raises(ValueError):
+        calculate_cac_payback_months(100.0, 50.0, gross_margin_pct=0.0)
 
 
 
