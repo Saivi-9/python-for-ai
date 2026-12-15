@@ -301,6 +301,37 @@ def calculate_cac_payback_months(
     return round(float(customer_acquisition_cost) / monthly_gross_profit, 2)
 
 
+def calculate_net_revenue_retention(
+    starting_mrr: Union[int, float],
+    expansion_mrr: Union[int, float] = 0.0,
+    contraction_mrr: Union[int, float] = 0.0,
+    churned_mrr: Union[int, float] = 0.0,
+) -> Dict[str, float]:
+    """Compute ending MRR, Gross Revenue Retention (GRR %), and Net Revenue Retention (NRR %)."""
+    if starting_mrr <= 0:
+        raise ValueError("starting_mrr must be positive")
+    if expansion_mrr < 0 or contraction_mrr < 0 or churned_mrr < 0:
+        raise ValueError("expansion_mrr, contraction_mrr, and churned_mrr must be non-negative")
+    start = round(float(starting_mrr), 2)
+    expansion = round(float(expansion_mrr), 2)
+    contraction = round(float(contraction_mrr), 2)
+    churned = round(float(churned_mrr), 2)
+    if contraction + churned > start:
+        raise ValueError("contraction_mrr + churned_mrr cannot exceed starting_mrr")
+
+    ending = round(start + expansion - contraction - churned, 2)
+    net_expansion = round(ending - start, 2)
+    grr_pct = round(((start - contraction - churned) / start) * 100.0, 2)
+    nrr_pct = round((ending / start) * 100.0, 2)
+    return {
+        "starting_mrr": start,
+        "ending_mrr": ending,
+        "net_expansion_mrr": net_expansion,
+        "grr_pct": grr_pct,
+        "nrr_pct": nrr_pct,
+    }
+
+
 
 
 

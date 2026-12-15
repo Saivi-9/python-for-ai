@@ -17,6 +17,7 @@ from helpers import (
     calculate_gross_margin_roi,
     calculate_markup_percentage,
     calculate_net_revenue_after_returns,
+    calculate_net_revenue_retention,
     calculate_profit_margin,
     calculate_return_on_investment,
     calculate_selling_price_for_target_margin,
@@ -28,6 +29,7 @@ from helpers import (
 )
 from leetcode import (
     analyze_student_grades,
+    binary_cross_entropy_1d,
     brier_score_1d,
     chebyshev_distance_1d,
     cosine_distance_1d,
@@ -60,6 +62,7 @@ from leetcode import (
     sigmoid_1d,
     softmax_1d,
     softplus_1d,
+    softsign_1d,
     swish_1d,
     tanh_1d,
     two_sum_indices,
@@ -314,6 +317,41 @@ def test_hard_sigmoid_brier_and_cac_payback():
         calculate_cac_payback_months(100.0, 0.0)
     with pytest.raises(ValueError):
         calculate_cac_payback_months(100.0, 50.0, gross_margin_pct=0.0)
+
+
+def test_softsign_bce_and_nrr():
+    assert softsign_1d([]) == []
+    assert softsign_1d([-3.0, -1.0, 0.0, 1.0, 3.0]) == [-0.75, -0.5, 0.0, 0.5, 0.75]
+
+    assert binary_cross_entropy_1d([1, 0], [1.0, 0.0]) == 0.0
+    assert binary_cross_entropy_1d([1, 0], [0.8, 0.2]) == 0.2231
+    with pytest.raises(ValueError):
+        binary_cross_entropy_1d([], [])
+    with pytest.raises(ValueError):
+        binary_cross_entropy_1d([2], [0.5])
+    with pytest.raises(ValueError):
+        binary_cross_entropy_1d([1], [1.2])
+    with pytest.raises(ValueError):
+        binary_cross_entropy_1d([1], [0.5], eps=0.5)
+
+    nrr = calculate_net_revenue_retention(
+        10000.0,
+        expansion_mrr=2000.0,
+        contraction_mrr=500.0,
+        churned_mrr=500.0,
+    )
+    assert nrr["starting_mrr"] == 10000.0
+    assert nrr["ending_mrr"] == 11000.0
+    assert nrr["net_expansion_mrr"] == 1000.0
+    assert nrr["grr_pct"] == 90.0
+    assert nrr["nrr_pct"] == 110.0
+
+    with pytest.raises(ValueError):
+        calculate_net_revenue_retention(0.0)
+    with pytest.raises(ValueError):
+        calculate_net_revenue_retention(1000.0, expansion_mrr=-50.0)
+    with pytest.raises(ValueError):
+        calculate_net_revenue_retention(1000.0, contraction_mrr=600.0, churned_mrr=500.0)
 
 
 
