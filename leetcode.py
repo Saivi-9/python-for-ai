@@ -407,6 +407,32 @@ def brier_score_1d(y_true: List[int], y_prob: List[float]) -> float:
     return round(total / len(y_true), 4)
 
 
+def softsign_1d(values: List[float]) -> List[float]:
+    """Apply the smooth saturating Softsign activation x / (1 + |x|) element-wise."""
+    return [round(float(x) / (1.0 + abs(float(x))), 4) for x in values]
+
+
+def binary_cross_entropy_1d(y_true: List[int], y_prob: List[float], eps: float = 1e-12) -> float:
+    """Compute mean binary cross-entropy (log loss) with probability clipping in [eps, 1 - eps]."""
+    if len(y_true) != len(y_prob) or not y_true:
+        raise ValueError("y_true and y_prob must be non-empty and of equal length")
+    if eps <= 0.0 or eps >= 0.5:
+        raise ValueError("eps must be in (0.0, 0.5)")
+    total = 0.0
+    for y, p in zip(y_true, y_prob):
+        if y not in (0, 1):
+            raise ValueError("y_true must contain only binary values 0 or 1")
+        pf = float(p)
+        if pf < 0.0 or pf > 1.0:
+            raise ValueError("y_prob values must be in [0.0, 1.0]")
+        clipped = min(max(pf, eps), 1.0 - eps)
+        if y == 1:
+            total -= math.log(clipped)
+        else:
+            total -= math.log(1.0 - clipped)
+    return round(total / len(y_true), 4)
+
+
 
 
 
