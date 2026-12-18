@@ -332,6 +332,37 @@ def calculate_net_revenue_retention(
     }
 
 
+def calculate_ltv_to_cac_ratio(
+    customer_lifetime_value: Union[int, float],
+    customer_acquisition_cost: Union[int, float],
+) -> Dict[str, Union[float, str]]:
+    """Compute the LTV:CAC ratio and classify SaaS unit-economics health."""
+    if customer_lifetime_value < 0:
+        raise ValueError("customer_lifetime_value must be non-negative")
+    if customer_acquisition_cost <= 0:
+        raise ValueError("customer_acquisition_cost must be positive")
+
+    ltv = round(float(customer_lifetime_value), 2)
+    cac = round(float(customer_acquisition_cost), 2)
+    ratio = round(ltv / cac, 2)
+
+    if ratio >= 5.0:
+        health = "UNDERINVESTING"
+    elif ratio >= 3.0:
+        health = "HEALTHY"
+    elif ratio >= 1.0:
+        health = "BORDERLINE"
+    else:
+        health = "UNSUSTAINABLE"
+
+    return {
+        "customer_lifetime_value": ltv,
+        "customer_acquisition_cost": cac,
+        "ltv_to_cac_ratio": ratio,
+        "unit_economics_health": health,
+    }
+
+
 
 
 

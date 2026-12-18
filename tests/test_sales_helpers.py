@@ -15,6 +15,7 @@ from helpers import (
     calculate_customer_lifetime_value,
     calculate_discounted_profit_margin,
     calculate_gross_margin_roi,
+    calculate_ltv_to_cac_ratio,
     calculate_markup_percentage,
     calculate_net_revenue_after_returns,
     calculate_net_revenue_retention,
@@ -48,6 +49,7 @@ from leetcode import (
     jensen_shannon_divergence_1d,
     kl_divergence_1d,
     leaky_relu_1d,
+    log_cosh_loss_1d,
     manhattan_distance_1d,
     max_customer_wealth,
     mean_absolute_error,
@@ -56,6 +58,7 @@ from leetcode import (
     moving_average,
     multiply,
     relu_1d,
+    relu6_1d,
     root_mean_squared_error,
     running_sum_1d,
     selu_1d,
@@ -352,6 +355,31 @@ def test_softsign_bce_and_nrr():
         calculate_net_revenue_retention(1000.0, expansion_mrr=-50.0)
     with pytest.raises(ValueError):
         calculate_net_revenue_retention(1000.0, contraction_mrr=600.0, churned_mrr=500.0)
+
+
+def test_relu6_log_cosh_and_ltv_cac():
+    assert relu6_1d([]) == []
+    assert relu6_1d([-2.5, 0.0, 3.25, 6.0, 9.5]) == [0.0, 0.0, 3.25, 6.0, 6.0]
+
+    assert log_cosh_loss_1d([1.0, 2.0], [1.0, 2.0]) == 0.0
+    assert log_cosh_loss_1d([0.0, 1.0], [1.0, 3.0]) == 0.8794
+    assert log_cosh_loss_1d([0.0], [50.0]) == 49.3069
+    with pytest.raises(ValueError):
+        log_cosh_loss_1d([], [])
+    with pytest.raises(ValueError):
+        log_cosh_loss_1d([1.0, 2.0], [1.0])
+
+    healthy = calculate_ltv_to_cac_ratio(1800.0, 500.0)
+    assert healthy["ltv_to_cac_ratio"] == 3.6
+    assert healthy["unit_economics_health"] == "HEALTHY"
+    assert calculate_ltv_to_cac_ratio(3000.0, 500.0)["unit_economics_health"] == "UNDERINVESTING"
+    assert calculate_ltv_to_cac_ratio(750.0, 500.0)["unit_economics_health"] == "BORDERLINE"
+    assert calculate_ltv_to_cac_ratio(400.0, 500.0)["unit_economics_health"] == "UNSUSTAINABLE"
+
+    with pytest.raises(ValueError):
+        calculate_ltv_to_cac_ratio(-100.0, 500.0)
+    with pytest.raises(ValueError):
+        calculate_ltv_to_cac_ratio(1000.0, 0.0)
 
 
 

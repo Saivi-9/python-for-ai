@@ -433,6 +433,23 @@ def binary_cross_entropy_1d(y_true: List[int], y_prob: List[float], eps: float =
     return round(total / len(y_true), 4)
 
 
+def relu6_1d(values: List[float]) -> List[float]:
+    """Apply the bounded ReLU6 activation min(max(0, x), 6) element-wise."""
+    return [round(min(max(0.0, float(x)), 6.0), 4) for x in values]
+
+
+def log_cosh_loss_1d(y_true: List[float], y_pred: List[float]) -> float:
+    """Compute mean smooth Log-Cosh regression loss in a numerically stable form."""
+    if len(y_true) != len(y_pred) or not y_true:
+        raise ValueError("y_true and y_pred must be non-empty and of equal length")
+    total = 0.0
+    log_two = math.log(2.0)
+    for yt, yp in zip(y_true, y_pred):
+        diff = abs(float(yp) - float(yt))
+        total += diff + math.log1p(math.exp(-2.0 * diff)) - log_two
+    return round(total / len(y_true), 4)
+
+
 
 
 
