@@ -450,6 +450,31 @@ def log_cosh_loss_1d(y_true: List[float], y_pred: List[float]) -> float:
     return round(total / len(y_true), 4)
 
 
+def celu_1d(values: List[float], alpha: float = 1.0) -> List[float]:
+    """Apply the Continuously Differentiable ELU (CELU) activation element-wise."""
+    if alpha <= 0:
+        raise ValueError("alpha must be positive")
+    a = float(alpha)
+    result = []
+    for x in values:
+        xf = float(x)
+        val = xf if xf >= 0.0 else a * (math.exp(xf / a) - 1.0)
+        result.append(round(val, 4))
+    return result
+
+
+def hinge_loss_1d(y_true: List[int], y_score: List[float]) -> float:
+    """Compute mean binary SVM hinge loss for labels in {-1, 1}."""
+    if len(y_true) != len(y_score) or not y_true:
+        raise ValueError("y_true and y_score must be non-empty and of equal length")
+    total = 0.0
+    for yt, ys in zip(y_true, y_score):
+        if yt not in (-1, 1):
+            raise ValueError("y_true labels must be -1 or 1")
+        total += max(0.0, 1.0 - float(yt) * float(ys))
+    return round(total / len(y_true), 4)
+
+
 
 
 

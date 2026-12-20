@@ -363,6 +363,43 @@ def calculate_ltv_to_cac_ratio(
     }
 
 
+def calculate_saas_quick_ratio(
+    new_mrr: Union[int, float],
+    expansion_mrr: Union[int, float] = 0.0,
+    contraction_mrr: Union[int, float] = 0.0,
+    churned_mrr: Union[int, float] = 0.0,
+) -> Dict[str, Union[float, str, None]]:
+    """Compute the SaaS Quick Ratio = (New + Expansion MRR) / (Contraction + Churned MRR)."""
+    if min(new_mrr, expansion_mrr, contraction_mrr, churned_mrr) < 0:
+        raise ValueError("MRR components must be non-negative")
+
+    gained = round(float(new_mrr) + float(expansion_mrr), 2)
+    lost = round(float(contraction_mrr) + float(churned_mrr), 2)
+    net_new = round(gained - lost, 2)
+
+    if lost == 0.0:
+        ratio = None
+        efficiency = "ZERO_CHURN" if gained > 0.0 else "FLAT"
+    else:
+        ratio = round(gained / lost, 2)
+        if ratio >= 4.0:
+            efficiency = "HYPERGROWTH"
+        elif ratio >= 2.0:
+            efficiency = "HEALTHY"
+        elif ratio >= 1.0:
+            efficiency = "STRUGGLING"
+        else:
+            efficiency = "SHRINKING"
+
+    return {
+        "gained_mrr": gained,
+        "lost_mrr": lost,
+        "net_new_mrr": net_new,
+        "quick_ratio": ratio,
+        "growth_efficiency": efficiency,
+    }
+
+
 
 
 
