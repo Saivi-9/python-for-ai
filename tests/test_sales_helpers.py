@@ -21,6 +21,7 @@ from helpers import (
     calculate_net_revenue_retention,
     calculate_profit_margin,
     calculate_return_on_investment,
+    calculate_saas_quick_ratio,
     calculate_selling_price_for_target_margin,
     calculate_tax_and_grand_total,
     calculate_total,
@@ -32,6 +33,7 @@ from leetcode import (
     analyze_student_grades,
     binary_cross_entropy_1d,
     brier_score_1d,
+    celu_1d,
     chebyshev_distance_1d,
     cosine_distance_1d,
     cosine_similarity_1d,
@@ -44,6 +46,7 @@ from leetcode import (
     gelu_1d,
     hard_sigmoid_1d,
     hard_swish_1d,
+    hinge_loss_1d,
     huber_loss_1d,
     jaccard_similarity_sets,
     jensen_shannon_divergence_1d,
@@ -380,6 +383,45 @@ def test_relu6_log_cosh_and_ltv_cac():
         calculate_ltv_to_cac_ratio(-100.0, 500.0)
     with pytest.raises(ValueError):
         calculate_ltv_to_cac_ratio(1000.0, 0.0)
+
+
+def test_celu_hinge_and_saas_quick_ratio():
+    assert celu_1d([]) == []
+    assert celu_1d([-2.0, 0.0, 1.5], alpha=1.0) == [-0.8647, 0.0, 1.5]
+    assert celu_1d([-2.0, 2.0], alpha=2.0) == [-1.2642, 2.0]
+    with pytest.raises(ValueError):
+        celu_1d([1.0], alpha=0.0)
+
+    assert hinge_loss_1d([1, -1], [1.5, -1.2]) == 0.0
+    assert hinge_loss_1d([1, -1], [0.5, 0.5]) == 1.0
+    with pytest.raises(ValueError):
+        hinge_loss_1d([], [])
+    with pytest.raises(ValueError):
+        hinge_loss_1d([1, -1], [0.5])
+    with pytest.raises(ValueError):
+        hinge_loss_1d([0, 1], [0.5, 0.5])
+
+    hyper = calculate_saas_quick_ratio(new_mrr=8000.0, expansion_mrr=2000.0, contraction_mrr=500.0, churned_mrr=1500.0)
+    assert hyper["gained_mrr"] == 10000.0
+    assert hyper["lost_mrr"] == 2000.0
+    assert hyper["net_new_mrr"] == 8000.0
+    assert hyper["quick_ratio"] == 5.0
+    assert hyper["growth_efficiency"] == "HYPERGROWTH"
+
+    assert calculate_saas_quick_ratio(3000.0, 0.0, 500.0, 500.0)["growth_efficiency"] == "HEALTHY"
+    assert calculate_saas_quick_ratio(1500.0, 0.0, 500.0, 500.0)["growth_efficiency"] == "STRUGGLING"
+    assert calculate_saas_quick_ratio(500.0, 0.0, 500.0, 500.0)["growth_efficiency"] == "SHRINKING"
+
+    zero_churn = calculate_saas_quick_ratio(2000.0, 500.0, 0.0, 0.0)
+    assert zero_churn["quick_ratio"] is None
+    assert zero_churn["growth_efficiency"] == "ZERO_CHURN"
+
+    flat = calculate_saas_quick_ratio(0.0, 0.0, 0.0, 0.0)
+    assert flat["quick_ratio"] is None
+    assert flat["growth_efficiency"] == "FLAT"
+
+    with pytest.raises(ValueError):
+        calculate_saas_quick_ratio(-100.0)
 
 
 
