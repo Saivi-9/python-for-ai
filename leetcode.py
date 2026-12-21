@@ -475,6 +475,28 @@ def hinge_loss_1d(y_true: List[int], y_score: List[float]) -> float:
     return round(total / len(y_true), 4)
 
 
+def hard_tanh_1d(values: List[float], min_val: float = -1.0, max_val: float = 1.0) -> List[float]:
+    """Apply the HardTanh activation element-wise, clamping values to [min_val, max_val]."""
+    if min_val >= max_val:
+        raise ValueError("min_val must be strictly less than max_val")
+    lo = float(min_val)
+    hi = float(max_val)
+    return [round(max(lo, min(hi, float(x))), 4) for x in values]
+
+
+def squared_hinge_loss_1d(y_true: List[int], y_score: List[float]) -> float:
+    """Compute mean squared binary SVM hinge loss for labels in {-1, 1}."""
+    if len(y_true) != len(y_score) or not y_true:
+        raise ValueError("y_true and y_score must be non-empty and of equal length")
+    total = 0.0
+    for yt, ys in zip(y_true, y_score):
+        if yt not in (-1, 1):
+            raise ValueError("y_true labels must be -1 or 1")
+        margin = max(0.0, 1.0 - float(yt) * float(ys))
+        total += margin * margin
+    return round(total / len(y_true), 4)
+
+
 
 
 

@@ -400,6 +400,44 @@ def calculate_saas_quick_ratio(
     }
 
 
+def calculate_burn_multiple(
+    net_burn: Union[int, float],
+    net_new_arr: Union[int, float],
+) -> Dict[str, Union[float, str, None]]:
+    """Compute the SaaS Burn Multiple = Net Burn / Net New ARR to assess capital efficiency."""
+    if net_burn < 0:
+        raise ValueError("net_burn must be non-negative")
+
+    burn = round(float(net_burn), 2)
+    arr = round(float(net_new_arr), 2)
+
+    if burn == 0.0:
+        multiple = 0.0
+        rating = "PROFITABLE" if arr > 0.0 else "BREAKEVEN"
+    elif arr <= 0.0:
+        multiple = None
+        rating = "UNSUSTAINABLE"
+    else:
+        multiple = round(burn / arr, 2)
+        if multiple < 1.0:
+            rating = "AMAZING"
+        elif multiple <= 1.5:
+            rating = "GREAT"
+        elif multiple <= 2.0:
+            rating = "GOOD"
+        elif multiple <= 3.0:
+            rating = "SUSPECT"
+        else:
+            rating = "BAD"
+
+    return {
+        "net_burn": burn,
+        "net_new_arr": arr,
+        "burn_multiple": multiple,
+        "efficiency_rating": rating,
+    }
+
+
 
 
 
