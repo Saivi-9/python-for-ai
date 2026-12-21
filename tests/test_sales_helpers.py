@@ -10,6 +10,7 @@ from helpers import (
     apply_bulk_discount,
     apply_discount,
     calculate_break_even_units,
+    calculate_burn_multiple,
     calculate_cac_payback_months,
     calculate_compound_annual_growth_rate,
     calculate_customer_lifetime_value,
@@ -46,6 +47,7 @@ from leetcode import (
     gelu_1d,
     hard_sigmoid_1d,
     hard_swish_1d,
+    hard_tanh_1d,
     hinge_loss_1d,
     huber_loss_1d,
     jaccard_similarity_sets,
@@ -69,6 +71,7 @@ from leetcode import (
     softmax_1d,
     softplus_1d,
     softsign_1d,
+    squared_hinge_loss_1d,
     swish_1d,
     tanh_1d,
     two_sum_indices,
@@ -422,6 +425,40 @@ def test_celu_hinge_and_saas_quick_ratio():
 
     with pytest.raises(ValueError):
         calculate_saas_quick_ratio(-100.0)
+
+
+def test_hard_tanh_squared_hinge_and_burn_multiple():
+    assert hard_tanh_1d([-2.5, -1.0, 0.25, 1.0, 3.2]) == [-1.0, -1.0, 0.25, 1.0, 1.0]
+    assert hard_tanh_1d([-5.0, 0.0, 5.0], min_val=-2.0, max_val=2.0) == [-2.0, 0.0, 2.0]
+    assert hard_tanh_1d([]) == []
+    with pytest.raises(ValueError):
+        hard_tanh_1d([0.0], min_val=1.0, max_val=1.0)
+
+    assert squared_hinge_loss_1d([1, -1], [1.5, -1.2]) == 0.0
+    assert squared_hinge_loss_1d([1, -1], [0.5, 0.5]) == 1.25
+    with pytest.raises(ValueError):
+        squared_hinge_loss_1d([], [])
+    with pytest.raises(ValueError):
+        squared_hinge_loss_1d([0], [0.5])
+
+    amazing = calculate_burn_multiple(net_burn=80_000.0, net_new_arr=100_000.0)
+    assert amazing["burn_multiple"] == 0.8
+    assert amazing["efficiency_rating"] == "AMAZING"
+
+    good = calculate_burn_multiple(net_burn=180_000.0, net_new_arr=100_000.0)
+    assert good["burn_multiple"] == 1.8
+    assert good["efficiency_rating"] == "GOOD"
+
+    unsustainable = calculate_burn_multiple(net_burn=50_000.0, net_new_arr=0.0)
+    assert unsustainable["burn_multiple"] is None
+    assert unsustainable["efficiency_rating"] == "UNSUSTAINABLE"
+
+    profitable = calculate_burn_multiple(net_burn=0.0, net_new_arr=75_000.0)
+    assert profitable["burn_multiple"] == 0.0
+    assert profitable["efficiency_rating"] == "PROFITABLE"
+
+    with pytest.raises(ValueError):
+        calculate_burn_multiple(net_burn=-10.0, net_new_arr=50_000.0)
 
 
 
