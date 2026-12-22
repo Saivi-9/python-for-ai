@@ -438,6 +438,33 @@ def calculate_burn_multiple(
     }
 
 
+def calculate_rule_of_40(
+    revenue_growth_pct: Union[int, float],
+    profit_margin_pct: Union[int, float],
+) -> Dict[str, Union[float, bool, str]]:
+    """Compute the SaaS Rule of 40 score (Revenue Growth % + Profit Margin %) and performance tier."""
+    growth = round(float(revenue_growth_pct), 2)
+    margin = round(float(profit_margin_pct), 2)
+    score = round(growth + margin, 2)
+
+    if score >= 60.0:
+        tier = "ELITE"
+    elif score >= 40.0:
+        tier = "HEALTHY"
+    elif score >= 20.0:
+        tier = "BELOW_BENCHMARK"
+    else:
+        tier = "STRUGGLING"
+
+    return {
+        "revenue_growth_pct": growth,
+        "profit_margin_pct": margin,
+        "rule_of_40_score": score,
+        "meets_rule_of_40": score >= 40.0,
+        "performance_tier": tier,
+    }
+
+
 
 
 

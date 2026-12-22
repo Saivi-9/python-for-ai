@@ -497,6 +497,50 @@ def squared_hinge_loss_1d(y_true: List[int], y_score: List[float]) -> float:
     return round(total / len(y_true), 4)
 
 
+def log_sigmoid_1d(values: List[float]) -> List[float]:
+    """Apply the numerically stable LogSigmoid activation ln(1 / (1 + exp(-x))) element-wise."""
+    result: List[float] = []
+    for raw in values:
+        x = float(raw)
+        if x >= 0.0:
+            val = -math.log1p(math.exp(-x))
+        else:
+            val = x - math.log1p(math.exp(x))
+        result.append(round(val, 4))
+    return result
+
+
+def focal_loss_1d(
+    y_true: List[int],
+    y_prob: List[float],
+    alpha: float = 0.25,
+    gamma: float = 2.0,
+    eps: float = 1e-12,
+) -> float:
+    """Compute mean binary focal loss -alpha_t * (1 - p_t)^gamma * ln(p_t) for imbalanced classification."""
+    if len(y_true) != len(y_prob) or not y_true:
+        raise ValueError("y_true and y_prob must be non-empty and of equal length")
+    if alpha <= 0.0 or alpha >= 1.0:
+        raise ValueError("alpha must be in (0.0, 1.0)")
+    if gamma < 0.0:
+        raise ValueError("gamma must be non-negative")
+    if eps <= 0.0 or eps >= 0.5:
+        raise ValueError("eps must be in (0.0, 0.5)")
+
+    total = 0.0
+    for yt, yp in zip(y_true, y_prob):
+        if yt not in (0, 1):
+            raise ValueError("y_true must contain only binary values 0 or 1")
+        pf = float(yp)
+        if pf < 0.0 or pf > 1.0:
+            raise ValueError("y_prob values must be in [0.0, 1.0]")
+        clipped = min(max(pf, eps), 1.0 - eps)
+        pt = clipped if yt == 1 else (1.0 - clipped)
+        alpha_t = float(alpha) if yt == 1 else (1.0 - float(alpha))
+        total += -alpha_t * ((1.0 - pt) ** float(gamma)) * math.log(pt)
+    return round(total / len(y_true), 4)
+
+
 
 
 
