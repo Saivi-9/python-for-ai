@@ -22,6 +22,7 @@ from helpers import (
     calculate_net_revenue_retention,
     calculate_profit_margin,
     calculate_return_on_investment,
+    calculate_rule_of_40,
     calculate_saas_quick_ratio,
     calculate_selling_price_for_target_margin,
     calculate_tax_and_grand_total,
@@ -44,6 +45,7 @@ from leetcode import (
     euclidean_distance_1d,
     filter_negative_numbers,
     find_largest_without_max,
+    focal_loss_1d,
     gelu_1d,
     hard_sigmoid_1d,
     hard_swish_1d,
@@ -55,6 +57,7 @@ from leetcode import (
     kl_divergence_1d,
     leaky_relu_1d,
     log_cosh_loss_1d,
+    log_sigmoid_1d,
     manhattan_distance_1d,
     max_customer_wealth,
     mean_absolute_error,
@@ -459,6 +462,50 @@ def test_hard_tanh_squared_hinge_and_burn_multiple():
 
     with pytest.raises(ValueError):
         calculate_burn_multiple(net_burn=-10.0, net_new_arr=50_000.0)
+
+
+def test_log_sigmoid_focal_loss_and_rule_of_40():
+    assert log_sigmoid_1d([]) == []
+    assert log_sigmoid_1d([-50.0, 0.0, 50.0]) == [-50.0, -0.6931, -0.0]
+    assert log_sigmoid_1d([-2.0, 2.0]) == [-2.1269, -0.1269]
+
+    assert focal_loss_1d([1, 0], [1.0, 0.0]) == 0.0
+    assert focal_loss_1d([1, 0], [0.8, 0.2], alpha=0.25, gamma=2.0) == 0.0045
+    assert focal_loss_1d([1, 0], [0.8, 0.2], alpha=0.5, gamma=0.0) == 0.1116
+    with pytest.raises(ValueError):
+        focal_loss_1d([], [])
+    with pytest.raises(ValueError):
+        focal_loss_1d([1, 0], [0.5])
+    with pytest.raises(ValueError):
+        focal_loss_1d([2], [0.5])
+    with pytest.raises(ValueError):
+        focal_loss_1d([1], [1.2])
+    with pytest.raises(ValueError):
+        focal_loss_1d([1], [0.5], alpha=1.0)
+    with pytest.raises(ValueError):
+        focal_loss_1d([1], [0.5], gamma=-0.5)
+    with pytest.raises(ValueError):
+        focal_loss_1d([1], [0.5], eps=0.5)
+
+    elite = calculate_rule_of_40(revenue_growth_pct=55.0, profit_margin_pct=12.5)
+    assert elite["rule_of_40_score"] == 67.5
+    assert elite["meets_rule_of_40"] is True
+    assert elite["performance_tier"] == "ELITE"
+
+    healthy = calculate_rule_of_40(revenue_growth_pct=30.0, profit_margin_pct=10.0)
+    assert healthy["rule_of_40_score"] == 40.0
+    assert healthy["meets_rule_of_40"] is True
+    assert healthy["performance_tier"] == "HEALTHY"
+
+    below = calculate_rule_of_40(revenue_growth_pct=35.0, profit_margin_pct=-10.0)
+    assert below["rule_of_40_score"] == 25.0
+    assert below["meets_rule_of_40"] is False
+    assert below["performance_tier"] == "BELOW_BENCHMARK"
+
+    struggling = calculate_rule_of_40(revenue_growth_pct=15.0, profit_margin_pct=-5.0)
+    assert struggling["rule_of_40_score"] == 10.0
+    assert struggling["meets_rule_of_40"] is False
+    assert struggling["performance_tier"] == "STRUGGLING"
 
 
 
