@@ -541,6 +541,61 @@ def focal_loss_1d(
     return round(total / len(y_true), 4)
 
 
+def cosine_annealing_lr(
+    base_lr: float,
+    step: int,
+    total_steps: int,
+    min_lr: float = 0.0,
+) -> float:
+    """Compute cosine-annealed learning rate at `step` over `total_steps`."""
+    if base_lr <= 0.0:
+        raise ValueError("base_lr must be positive")
+    if min_lr < 0.0 or min_lr >= base_lr:
+        raise ValueError("min_lr must be non-negative and less than base_lr")
+    if total_steps <= 0:
+        raise ValueError("total_steps must be positive")
+    if step < 0:
+        raise ValueError("step must be non-negative")
+
+    clamped_step = min(step, total_steps)
+    cosine_decay = 0.5 * (1.0 + math.cos(math.pi * clamped_step / total_steps))
+    lr = float(min_lr) + (float(base_lr) - float(min_lr)) * cosine_decay
+    return round(lr, 6)
+
+
+def tversky_loss_1d(
+    y_true: List[int],
+    y_prob: List[float],
+    alpha: float = 0.3,
+    beta: float = 0.7,
+    smooth: float = 1e-6,
+) -> float:
+    """Compute binary Tversky loss 1 - TP / (TP + alpha*FP + beta*FN + smooth) for imbalanced targets."""
+    if len(y_true) != len(y_prob) or not y_true:
+        raise ValueError("y_true and y_prob must be non-empty and of equal length")
+    if alpha < 0.0 or beta < 0.0 or (alpha == 0.0 and beta == 0.0):
+        raise ValueError("alpha and beta must be non-negative with at least one positive")
+    if smooth <= 0.0:
+        raise ValueError("smooth must be positive")
+
+    tp = 0.0
+    fp = 0.0
+    fn = 0.0
+    for yt, yp in zip(y_true, y_prob):
+        if yt not in (0, 1):
+            raise ValueError("y_true must contain only binary values 0 or 1")
+        pf = float(yp)
+        if pf < 0.0 or pf > 1.0:
+            raise ValueError("y_prob values must be in [0.0, 1.0]")
+        yf = float(yt)
+        tp += yf * pf
+        fp += (1.0 - yf) * pf
+        fn += yf * (1.0 - pf)
+
+    tversky_index = (tp + float(smooth)) / (tp + float(alpha) * fp + float(beta) * fn + float(smooth))
+    return round(1.0 - tversky_index, 4)
+
+
 
 
 

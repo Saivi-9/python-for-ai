@@ -17,6 +17,7 @@ from helpers import (
     calculate_discounted_profit_margin,
     calculate_gross_margin_roi,
     calculate_ltv_to_cac_ratio,
+    calculate_magic_number,
     calculate_markup_percentage,
     calculate_net_revenue_after_returns,
     calculate_net_revenue_retention,
@@ -37,6 +38,7 @@ from leetcode import (
     brier_score_1d,
     celu_1d,
     chebyshev_distance_1d,
+    cosine_annealing_lr,
     cosine_distance_1d,
     cosine_similarity_1d,
     dice_coefficient_sets,
@@ -77,6 +79,7 @@ from leetcode import (
     squared_hinge_loss_1d,
     swish_1d,
     tanh_1d,
+    tversky_loss_1d,
     two_sum_indices,
     z_score_standardize,
 )
@@ -506,6 +509,40 @@ def test_log_sigmoid_focal_loss_and_rule_of_40():
     assert struggling["rule_of_40_score"] == 10.0
     assert struggling["meets_rule_of_40"] is False
     assert struggling["performance_tier"] == "STRUGGLING"
+
+
+def test_cosine_annealing_tversky_and_magic_number():
+    assert cosine_annealing_lr(base_lr=0.01, step=0, total_steps=10, min_lr=0.001) == 0.01
+    assert cosine_annealing_lr(base_lr=0.01, step=5, total_steps=10, min_lr=0.001) == 0.0055
+    assert cosine_annealing_lr(base_lr=0.01, step=12, total_steps=10, min_lr=0.001) == 0.001
+    with pytest.raises(ValueError):
+        cosine_annealing_lr(base_lr=0.0, step=0, total_steps=10)
+    with pytest.raises(ValueError):
+        cosine_annealing_lr(base_lr=0.01, step=0, total_steps=10, min_lr=0.02)
+    with pytest.raises(ValueError):
+        cosine_annealing_lr(base_lr=0.01, step=-1, total_steps=10)
+
+    assert tversky_loss_1d([1, 0], [1.0, 0.0]) == 0.0
+    assert tversky_loss_1d([1, 0], [0.8, 0.2], alpha=0.3, beta=0.7) == 0.2
+    with pytest.raises(ValueError):
+        tversky_loss_1d([], [])
+    with pytest.raises(ValueError):
+        tversky_loss_1d([1, 0], [0.5])
+    with pytest.raises(ValueError):
+        tversky_loss_1d([2], [0.5])
+    with pytest.raises(ValueError):
+        tversky_loss_1d([1], [1.2])
+    with pytest.raises(ValueError):
+        tversky_loss_1d([1], [0.5], alpha=0.0, beta=0.0)
+
+    scale = calculate_magic_number(net_new_arr=300_000.0, prior_quarter_sales_marketing_spend=1_000_000.0)
+    assert scale["magic_number"] == 1.2
+    assert scale["gtm_efficiency"] == "EFFICIENT_SCALE"
+    assert calculate_magic_number(200_000.0, 1_000_000.0)["gtm_efficiency"] == "HEALTHY"
+    assert calculate_magic_number(150_000.0, 1_000_000.0)["gtm_efficiency"] == "MODERATE"
+    assert calculate_magic_number(100_000.0, 1_000_000.0)["gtm_efficiency"] == "INEFFICIENT"
+    with pytest.raises(ValueError):
+        calculate_magic_number(100_000.0, 0.0)
 
 
 

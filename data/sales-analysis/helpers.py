@@ -465,6 +465,35 @@ def calculate_rule_of_40(
     }
 
 
+def calculate_magic_number(
+    net_new_arr: Union[int, float],
+    prior_quarter_sales_marketing_spend: Union[int, float],
+) -> Dict[str, Union[float, str]]:
+    """Compute the SaaS Magic Number = (Net New Quarterly ARR * 4) / Prior-Quarter S&M Spend."""
+    spend = round(float(prior_quarter_sales_marketing_spend), 2)
+    if spend <= 0.0:
+        raise ValueError("prior_quarter_sales_marketing_spend must be positive")
+
+    net_arr = round(float(net_new_arr), 2)
+    magic_number = round((net_arr * 4.0) / spend, 2)
+
+    if magic_number >= 1.0:
+        efficiency = "EFFICIENT_SCALE"
+    elif magic_number >= 0.75:
+        efficiency = "HEALTHY"
+    elif magic_number >= 0.5:
+        efficiency = "MODERATE"
+    else:
+        efficiency = "INEFFICIENT"
+
+    return {
+        "net_new_arr": net_arr,
+        "prior_quarter_sales_marketing_spend": spend,
+        "magic_number": magic_number,
+        "gtm_efficiency": efficiency,
+    }
+
+
 
 
 
