@@ -596,6 +596,48 @@ def tversky_loss_1d(
     return round(1.0 - tversky_index, 4)
 
 
+def layer_norm_1d(values: List[float], eps: float = 1e-5) -> List[float]:
+    """Apply 1D Layer Normalization (x - mean) / sqrt(var + eps) across a feature vector."""
+    if eps <= 0.0:
+        raise ValueError("eps must be positive")
+    if not values:
+        return []
+    floats = [float(x) for x in values]
+    mean = sum(floats) / len(floats)
+    variance = sum((x - mean) ** 2 for x in floats) / len(floats)
+    denom = math.sqrt(variance + float(eps))
+    return [round((x - mean) / denom, 4) for x in floats]
+
+
+def dice_loss_1d(
+    y_true: List[int],
+    y_prob: List[float],
+    smooth: float = 1e-6,
+) -> float:
+    """Compute soft binary Dice loss 1 - (2 * intersection + smooth) / (sum(y_true) + sum(y_prob) + smooth)."""
+    if len(y_true) != len(y_prob) or not y_true:
+        raise ValueError("y_true and y_prob must be non-empty and of equal length")
+    if smooth <= 0.0:
+        raise ValueError("smooth must be positive")
+
+    intersection = 0.0
+    true_sum = 0.0
+    prob_sum = 0.0
+    for yt, yp in zip(y_true, y_prob):
+        if yt not in (0, 1):
+            raise ValueError("y_true must contain only binary values 0 or 1")
+        pf = float(yp)
+        if pf < 0.0 or pf > 1.0:
+            raise ValueError("y_prob values must be in [0.0, 1.0]")
+        yf = float(yt)
+        intersection += yf * pf
+        true_sum += yf
+        prob_sum += pf
+
+    dice_coeff = (2.0 * intersection + float(smooth)) / (true_sum + prob_sum + float(smooth))
+    return round(1.0 - dice_coeff, 4)
+
+
 
 
 
