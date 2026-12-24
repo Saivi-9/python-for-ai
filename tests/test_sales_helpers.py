@@ -10,6 +10,7 @@ from helpers import (
     apply_bulk_discount,
     apply_discount,
     calculate_break_even_units,
+    calculate_arr_concentration_risk,
     calculate_burn_multiple,
     calculate_cac_payback_months,
     calculate_compound_annual_growth_rate,
@@ -42,6 +43,7 @@ from leetcode import (
     cosine_distance_1d,
     cosine_similarity_1d,
     dice_coefficient_sets,
+    dice_loss_1d,
     dot_product_1d,
     elu_1d,
     euclidean_distance_1d,
@@ -57,6 +59,7 @@ from leetcode import (
     jaccard_similarity_sets,
     jensen_shannon_divergence_1d,
     kl_divergence_1d,
+    layer_norm_1d,
     leaky_relu_1d,
     log_cosh_loss_1d,
     log_sigmoid_1d,
@@ -543,6 +546,51 @@ def test_cosine_annealing_tversky_and_magic_number():
     assert calculate_magic_number(100_000.0, 1_000_000.0)["gtm_efficiency"] == "INEFFICIENT"
     with pytest.raises(ValueError):
         calculate_magic_number(100_000.0, 0.0)
+
+
+def test_layer_norm_dice_loss_and_arr_concentration():
+    assert layer_norm_1d([]) == []
+    assert layer_norm_1d([5.0, 5.0, 5.0]) == [0.0, 0.0, 0.0]
+    normed = layer_norm_1d([1.0, 2.0, 3.0])
+    assert normed == [-1.2247, 0.0, 1.2247]
+    with pytest.raises(ValueError):
+        layer_norm_1d([1.0, 2.0], eps=0.0)
+
+    assert dice_loss_1d([1, 0], [1.0, 0.0]) == 0.0
+    assert dice_loss_1d([1, 1, 0], [0.8, 0.6, 0.2]) == 0.2222
+    with pytest.raises(ValueError):
+        dice_loss_1d([], [])
+    with pytest.raises(ValueError):
+        dice_loss_1d([1, 0], [0.5])
+    with pytest.raises(ValueError):
+        dice_loss_1d([2], [0.5])
+    with pytest.raises(ValueError):
+        dice_loss_1d([1], [1.5])
+    with pytest.raises(ValueError):
+        dice_loss_1d([1], [0.5], smooth=0.0)
+
+    concentrated = calculate_arr_concentration_risk([60_000.0, 25_000.0, 15_000.0], top_n=1)
+    assert concentrated["total_arr"] == 100_000.0
+    assert concentrated["top_n_share_pct"] == 60.0
+    assert concentrated["hhi_index"] == 4450.0
+    assert concentrated["concentration_risk_tier"] == "HIGH_CONCENTRATION"
+
+    diversified = calculate_arr_concentration_risk([20_000.0] * 5, top_n=1)
+    assert diversified["top_n_share_pct"] == 20.0
+    assert diversified["hhi_index"] == 2000.0
+    assert diversified["concentration_risk_tier"] == "MODERATE_CONCENTRATION"
+
+    broad = calculate_arr_concentration_risk([10_000.0] * 10, top_n=2)
+    assert broad["top_n_share_pct"] == 20.0
+    assert broad["hhi_index"] == 1000.0
+    assert broad["concentration_risk_tier"] == "DIVERSIFIED"
+
+    with pytest.raises(ValueError):
+        calculate_arr_concentration_risk([])
+    with pytest.raises(ValueError):
+        calculate_arr_concentration_risk([100.0], top_n=0)
+    with pytest.raises(ValueError):
+        calculate_arr_concentration_risk([0.0, 0.0])
 
 
 

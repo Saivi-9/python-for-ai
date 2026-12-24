@@ -494,6 +494,48 @@ def calculate_magic_number(
     }
 
 
+def calculate_arr_concentration_risk(
+    customer_arrs: List[Union[int, float]],
+    top_n: int = 1,
+) -> Dict[str, Union[float, int, str]]:
+    """Evaluate customer ARR revenue concentration via top-N share % and Herfindahl-Hirschman Index (HHI)."""
+    if not customer_arrs:
+        raise ValueError("customer_arrs must be non-empty")
+    if top_n <= 0:
+        raise ValueError("top_n must be positive")
+
+    cleaned = [float(v) for v in customer_arrs]
+    if any(v < 0.0 for v in cleaned):
+        raise ValueError("customer_arrs values must be non-negative")
+
+    total_arr = round(sum(cleaned), 2)
+    if total_arr <= 0.0:
+        raise ValueError("total ARR must be positive")
+
+    sorted_desc = sorted(cleaned, reverse=True)
+    effective_n = min(int(top_n), len(sorted_desc))
+    top_n_arr = round(sum(sorted_desc[:effective_n]), 2)
+    top_n_share_pct = round((top_n_arr / total_arr) * 100.0, 2)
+    hhi = round(sum(((v / total_arr) * 100.0) ** 2 for v in sorted_desc), 2)
+
+    if top_n_share_pct >= 50.0 or hhi >= 2500.0:
+        risk_tier = "HIGH_CONCENTRATION"
+    elif top_n_share_pct >= 25.0 or hhi >= 1500.0:
+        risk_tier = "MODERATE_CONCENTRATION"
+    else:
+        risk_tier = "DIVERSIFIED"
+
+    return {
+        "customer_count": len(sorted_desc),
+        "total_arr": total_arr,
+        "top_n": effective_n,
+        "top_n_arr": top_n_arr,
+        "top_n_share_pct": top_n_share_pct,
+        "hhi_index": hhi,
+        "concentration_risk_tier": risk_tier,
+    }
+
+
 
 
 
