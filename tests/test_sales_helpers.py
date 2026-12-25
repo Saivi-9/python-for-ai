@@ -13,6 +13,7 @@ from helpers import (
     calculate_arr_concentration_risk,
     calculate_burn_multiple,
     calculate_cac_payback_months,
+    calculate_cohort_expansion_velocity,
     calculate_compound_annual_growth_rate,
     calculate_customer_lifetime_value,
     calculate_discounted_profit_margin,
@@ -70,8 +71,10 @@ from leetcode import (
     mish_1d,
     moving_average,
     multiply,
+    pearson_correlation_1d,
     relu_1d,
     relu6_1d,
+    rms_norm_1d,
     root_mean_squared_error,
     running_sum_1d,
     selu_1d,
@@ -591,6 +594,44 @@ def test_layer_norm_dice_loss_and_arr_concentration():
         calculate_arr_concentration_risk([100.0], top_n=0)
     with pytest.raises(ValueError):
         calculate_arr_concentration_risk([0.0, 0.0])
+
+
+def test_rms_norm_pearson_and_cohort_expansion():
+    assert rms_norm_1d([]) == []
+    assert rms_norm_1d([0.0, 0.0]) == [0.0, 0.0]
+    assert rms_norm_1d([3.0, 4.0]) == [0.8485, 1.1314]
+    with pytest.raises(ValueError):
+        rms_norm_1d([1.0, 2.0], eps=0.0)
+
+    assert pearson_correlation_1d([1.0, 2.0, 3.0], [2.0, 4.0, 6.0]) == 1.0
+    assert pearson_correlation_1d([1.0, 2.0, 3.0], [6.0, 4.0, 2.0]) == -1.0
+    with pytest.raises(ValueError):
+        pearson_correlation_1d([1.0], [1.0])
+    with pytest.raises(ValueError):
+        pearson_correlation_1d([1.0, 2.0], [1.0, 2.0, 3.0])
+    with pytest.raises(ValueError):
+        pearson_correlation_1d([5.0, 5.0], [1.0, 2.0])
+
+    compounding = calculate_cohort_expansion_velocity(
+        starting_arr=100_000.0,
+        expansion_arr=30_000.0,
+        contraction_arr=2_000.0,
+        churned_arr=3_000.0,
+    )
+    assert compounding["ending_arr"] == 125_000.0
+    assert compounding["net_expansion_arr"] == 25_000.0
+    assert compounding["gross_expansion_rate_pct"] == 30.0
+    assert compounding["net_expansion_velocity_pct"] == 25.0
+    assert compounding["cohort_retention_posture"] == "COMPOUNDING_EXPANSION"
+
+    assert calculate_cohort_expansion_velocity(100_000.0, 10_000.0, 2_000.0, 2_000.0)["cohort_retention_posture"] == "POSITIVE_NET_EXPANSION"
+    assert calculate_cohort_expansion_velocity(100_000.0, 5_000.0, 2_000.0, 3_000.0)["cohort_retention_posture"] == "FLAT_RETENTION"
+    assert calculate_cohort_expansion_velocity(100_000.0, 2_000.0, 3_000.0, 5_000.0)["cohort_retention_posture"] == "NET_CONTRACTION"
+
+    with pytest.raises(ValueError):
+        calculate_cohort_expansion_velocity(0.0, 100.0)
+    with pytest.raises(ValueError):
+        calculate_cohort_expansion_velocity(100.0, 10.0, contraction_arr=60.0, churned_arr=50.0)
 
 
 
