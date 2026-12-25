@@ -536,6 +536,49 @@ def calculate_arr_concentration_risk(
     }
 
 
+def calculate_cohort_expansion_velocity(
+    starting_arr: Union[int, float],
+    expansion_arr: Union[int, float],
+    contraction_arr: Union[int, float] = 0.0,
+    churned_arr: Union[int, float] = 0.0,
+) -> Dict[str, Union[float, str]]:
+    """Measure net cohort ARR expansion velocity %, gross expansion rate %, and retention posture."""
+    start = round(float(starting_arr), 2)
+    if start <= 0.0:
+        raise ValueError("starting_arr must be positive")
+    if min(expansion_arr, contraction_arr, churned_arr) < 0:
+        raise ValueError("expansion, contraction, and churned ARR must be non-negative")
+
+    exp = round(float(expansion_arr), 2)
+    cont = round(float(contraction_arr), 2)
+    churn = round(float(churned_arr), 2)
+    if cont + churn > start:
+        raise ValueError("contraction_arr + churned_arr cannot exceed starting_arr")
+
+    net_expansion = round(exp - cont - churn, 2)
+    ending = round(start + net_expansion, 2)
+    gross_expansion_pct = round((exp / start) * 100.0, 2)
+    net_expansion_pct = round((net_expansion / start) * 100.0, 2)
+
+    if net_expansion_pct >= 20.0:
+        posture = "COMPOUNDING_EXPANSION"
+    elif net_expansion_pct > 0.0:
+        posture = "POSITIVE_NET_EXPANSION"
+    elif net_expansion_pct == 0.0:
+        posture = "FLAT_RETENTION"
+    else:
+        posture = "NET_CONTRACTION"
+
+    return {
+        "starting_arr": start,
+        "ending_arr": ending,
+        "net_expansion_arr": net_expansion,
+        "gross_expansion_rate_pct": gross_expansion_pct,
+        "net_expansion_velocity_pct": net_expansion_pct,
+        "cohort_retention_posture": posture,
+    }
+
+
 
 
 

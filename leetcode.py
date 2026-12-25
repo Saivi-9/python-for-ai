@@ -638,6 +638,35 @@ def dice_loss_1d(
     return round(1.0 - dice_coeff, 4)
 
 
+def rms_norm_1d(values: List[float], eps: float = 1e-6) -> List[float]:
+    """Apply 1D Root Mean Square Normalization x / sqrt(mean(x^2) + eps) used in modern transformers."""
+    if eps <= 0.0:
+        raise ValueError("eps must be positive")
+    if not values:
+        return []
+    floats = [float(x) for x in values]
+    mean_sq = sum(x * x for x in floats) / len(floats)
+    denom = math.sqrt(mean_sq + float(eps))
+    return [round(x / denom, 4) for x in floats]
+
+
+def pearson_correlation_1d(vec_a: List[float], vec_b: List[float]) -> float:
+    """Compute Pearson linear correlation coefficient r in [-1.0, 1.0] between two equal-length vectors."""
+    if len(vec_a) != len(vec_b) or len(vec_a) < 2:
+        raise ValueError("vec_a and vec_b must have equal length >= 2")
+    xa = [float(x) for x in vec_a]
+    xb = [float(y) for y in vec_b]
+    mean_a = sum(xa) / len(xa)
+    mean_b = sum(xb) / len(xb)
+    da = [x - mean_a for x in xa]
+    db = [y - mean_b for y in xb]
+    denom = math.sqrt(sum(u * u for u in da) * sum(v * v for v in db))
+    if denom == 0.0:
+        raise ValueError("vec_a and vec_b must each have non-zero variance")
+    r = sum(u * v for u, v in zip(da, db)) / denom
+    return round(max(-1.0, min(1.0, r)), 4)
+
+
 
 
 
