@@ -579,6 +579,47 @@ def calculate_cohort_expansion_velocity(
     }
 
 
+def calculate_sales_velocity(
+    qualified_opportunities: int,
+    avg_deal_value: Union[int, float],
+    win_rate_pct: Union[int, float],
+    sales_cycle_days: Union[int, float],
+) -> Dict[str, Union[float, int, str]]:
+    """Compute daily and monthly pipeline sales velocity from opportunity count, ACV, win rate %, and cycle length."""
+    if qualified_opportunities < 0:
+        raise ValueError("qualified_opportunities must be non-negative")
+    acv = float(avg_deal_value)
+    win_pct = float(win_rate_pct)
+    cycle = float(sales_cycle_days)
+    if acv < 0.0:
+        raise ValueError("avg_deal_value must be non-negative")
+    if not (0.0 <= win_pct <= 100.0):
+        raise ValueError("win_rate_pct must be between 0 and 100")
+    if cycle <= 0.0:
+        raise ValueError("sales_cycle_days must be positive")
+
+    daily_velocity = round((qualified_opportunities * acv * (win_pct / 100.0)) / cycle, 2)
+    monthly_velocity = round(daily_velocity * 30.0, 2)
+    weighted_pipeline = round(qualified_opportunities * acv * (win_pct / 100.0), 2)
+
+    if daily_velocity >= 2_500.0:
+        tier = "HIGH_VELOCITY"
+    elif daily_velocity >= 750.0:
+        tier = "STEADY_VELOCITY"
+    elif daily_velocity > 0.0:
+        tier = "DEVELOPING_VELOCITY"
+    else:
+        tier = "IDLE_PIPELINE"
+
+    return {
+        "qualified_opportunities": qualified_opportunities,
+        "weighted_pipeline_value": weighted_pipeline,
+        "daily_sales_velocity": daily_velocity,
+        "monthly_sales_velocity": monthly_velocity,
+        "velocity_tier": tier,
+    }
+
+
 
 
 

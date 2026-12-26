@@ -27,6 +27,7 @@ from helpers import (
     calculate_return_on_investment,
     calculate_rule_of_40,
     calculate_saas_quick_ratio,
+    calculate_sales_velocity,
     calculate_selling_price_for_target_margin,
     calculate_tax_and_grand_total,
     calculate_total,
@@ -64,6 +65,7 @@ from leetcode import (
     leaky_relu_1d,
     log_cosh_loss_1d,
     log_sigmoid_1d,
+    log_softmax_1d,
     manhattan_distance_1d,
     max_customer_wealth,
     mean_absolute_error,
@@ -78,6 +80,7 @@ from leetcode import (
     root_mean_squared_error,
     running_sum_1d,
     selu_1d,
+    shannon_entropy_1d,
     sigmoid_1d,
     softmax_1d,
     softplus_1d,
@@ -632,6 +635,40 @@ def test_rms_norm_pearson_and_cohort_expansion():
         calculate_cohort_expansion_velocity(0.0, 100.0)
     with pytest.raises(ValueError):
         calculate_cohort_expansion_velocity(100.0, 10.0, contraction_arr=60.0, churned_arr=50.0)
+
+
+def test_log_softmax_entropy_and_sales_velocity():
+    assert log_softmax_1d([]) == []
+    uniform_lsm = log_softmax_1d([2.0, 2.0])
+    assert uniform_lsm == [-0.6931, -0.6931]
+    shifted_lsm = log_softmax_1d([1000.0, 1001.0])
+    assert shifted_lsm[1] > shifted_lsm[0]
+
+    assert shannon_entropy_1d([1.0, 0.0]) == 0.0
+    assert shannon_entropy_1d([0.5, 0.5], base=2.0) == 1.0
+    with pytest.raises(ValueError):
+        shannon_entropy_1d([])
+    with pytest.raises(ValueError):
+        shannon_entropy_1d([0.6, 0.6])
+    with pytest.raises(ValueError):
+        shannon_entropy_1d([-0.1, 1.1])
+
+    high_vel = calculate_sales_velocity(
+        qualified_opportunities=40,
+        avg_deal_value=15_000.0,
+        win_rate_pct=25.0,
+        sales_cycle_days=50.0,
+    )
+    assert high_vel["weighted_pipeline_value"] == 150_000.0
+    assert high_vel["daily_sales_velocity"] == 3_000.0
+    assert high_vel["monthly_sales_velocity"] == 90_000.0
+    assert high_vel["velocity_tier"] == "HIGH_VELOCITY"
+
+    assert calculate_sales_velocity(0, 10_000.0, 20.0, 30.0)["velocity_tier"] == "IDLE_PIPELINE"
+    with pytest.raises(ValueError):
+        calculate_sales_velocity(5, 10_000.0, 110.0, 30.0)
+    with pytest.raises(ValueError):
+        calculate_sales_velocity(5, 10_000.0, 20.0, 0.0)
 
 
 
