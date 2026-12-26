@@ -667,6 +667,37 @@ def pearson_correlation_1d(vec_a: List[float], vec_b: List[float]) -> float:
     return round(max(-1.0, min(1.0, r)), 4)
 
 
+def log_softmax_1d(logits: List[float]) -> List[float]:
+    """Compute numerically stable 1D log-softmax values log(exp(x_i) / sum(exp(x)))."""
+    if not logits:
+        return []
+    floats = [float(x) for x in logits]
+    max_val = max(floats)
+    shifted = [x - max_val for x in floats]
+    log_sum_exp = math.log(sum(math.exp(v) for v in shifted))
+    return [round(v - log_sum_exp, 4) for v in shifted]
+
+
+def shannon_entropy_1d(probs: List[float], base: float = math.e) -> float:
+    """Compute Shannon information entropy -sum(p * log_base(p)) for a discrete probability distribution."""
+    if not probs:
+        raise ValueError("probs must not be empty")
+    if base <= 0.0 or base == 1.0:
+        raise ValueError("base must be positive and not equal to 1")
+    floats = [float(p) for p in probs]
+    if any(p < 0.0 for p in floats):
+        raise ValueError("probabilities must be non-negative")
+    total = sum(floats)
+    if not math.isclose(total, 1.0, rel_tol=1e-4, abs_tol=1e-4):
+        raise ValueError("probabilities must sum to 1.0")
+    entropy = 0.0
+    log_base = math.log(base)
+    for p in floats:
+        if p > 0.0:
+            entropy -= p * (math.log(p) / log_base)
+    return round(max(0.0, entropy), 4)
+
+
 
 
 
