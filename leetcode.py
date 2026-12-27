@@ -698,6 +698,39 @@ def shannon_entropy_1d(probs: List[float], base: float = math.e) -> float:
     return round(max(0.0, entropy), 4)
 
 
+def cross_entropy_1d(target_probs: List[float], pred_probs: List[float], eps: float = 1e-12) -> float:
+    """Compute multi-class cross-entropy -sum(p_i * ln(clip(q_i, eps, 1.0))) for two discrete distributions."""
+    if not target_probs or len(target_probs) != len(pred_probs):
+        raise ValueError("target_probs and pred_probs must be non-empty and equal length")
+    if eps <= 0.0 or eps >= 0.5:
+        raise ValueError("eps must be in (0, 0.5)")
+    p_vals = [float(p) for p in target_probs]
+    q_vals = [float(q) for q in pred_probs]
+    if any(p < 0.0 for p in p_vals) or any(q < 0.0 or q > 1.0 for q in q_vals):
+        raise ValueError("probabilities must be valid in [0, 1]")
+    if not math.isclose(sum(p_vals), 1.0, rel_tol=1e-4, abs_tol=1e-4):
+        raise ValueError("target_probs must sum to 1.0")
+    loss = 0.0
+    for p, q in zip(p_vals, q_vals):
+        if p > 0.0:
+            clipped_q = max(eps, min(1.0, q))
+            loss -= p * math.log(clipped_q)
+    return round(max(0.0, loss), 4)
+
+
+def gini_impurity_1d(probs: List[float]) -> float:
+    """Compute Gini impurity 1 - sum(p_i^2) for a discrete class probability distribution."""
+    if not probs:
+        raise ValueError("probs must not be empty")
+    floats = [float(p) for p in probs]
+    if any(p < 0.0 for p in floats):
+        raise ValueError("probabilities must be non-negative")
+    if not math.isclose(sum(floats), 1.0, rel_tol=1e-4, abs_tol=1e-4):
+        raise ValueError("probabilities must sum to 1.0")
+    impurity = 1.0 - sum(p * p for p in floats)
+    return round(max(0.0, impurity), 4)
+
+
 
 
 

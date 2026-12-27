@@ -23,6 +23,7 @@ from helpers import (
     calculate_markup_percentage,
     calculate_net_revenue_after_returns,
     calculate_net_revenue_retention,
+    calculate_pipeline_coverage_ratio,
     calculate_profit_margin,
     calculate_return_on_investment,
     calculate_rule_of_40,
@@ -44,6 +45,7 @@ from leetcode import (
     cosine_annealing_lr,
     cosine_distance_1d,
     cosine_similarity_1d,
+    cross_entropy_1d,
     dice_coefficient_sets,
     dice_loss_1d,
     dot_product_1d,
@@ -53,6 +55,7 @@ from leetcode import (
     find_largest_without_max,
     focal_loss_1d,
     gelu_1d,
+    gini_impurity_1d,
     hard_sigmoid_1d,
     hard_swish_1d,
     hard_tanh_1d,
@@ -669,6 +672,44 @@ def test_log_softmax_entropy_and_sales_velocity():
         calculate_sales_velocity(5, 10_000.0, 110.0, 30.0)
     with pytest.raises(ValueError):
         calculate_sales_velocity(5, 10_000.0, 20.0, 0.0)
+
+
+def test_cross_entropy_gini_and_pipeline_coverage():
+    assert cross_entropy_1d([1.0, 0.0], [1.0, 0.0]) == 0.0
+    assert cross_entropy_1d([0.5, 0.5], [0.5, 0.5]) == 0.6931
+    with pytest.raises(ValueError):
+        cross_entropy_1d([], [])
+    with pytest.raises(ValueError):
+        cross_entropy_1d([0.7, 0.7], [0.5, 0.5])
+
+    assert gini_impurity_1d([1.0, 0.0]) == 0.0
+    assert gini_impurity_1d([0.5, 0.5]) == 0.5
+    with pytest.raises(ValueError):
+        gini_impurity_1d([])
+    with pytest.raises(ValueError):
+        gini_impurity_1d([0.6, 0.6])
+
+    surplus = calculate_pipeline_coverage_ratio(
+        open_pipeline_value=500_000.0,
+        remaining_quota=100_000.0,
+        historical_win_rate_pct=25.0,
+    )
+    assert surplus["coverage_ratio"] == 5.0
+    assert surplus["required_coverage_ratio"] == 4.0
+    assert surplus["expected_bookings"] == 125_000.0
+    assert surplus["meets_required_coverage"] is True
+    assert surplus["coverage_health"] == "SURPLUS_COVERAGE"
+
+    deficit = calculate_pipeline_coverage_ratio(150_000.0, 100_000.0, 25.0)
+    assert deficit["meets_required_coverage"] is False
+    assert deficit["coverage_health"] == "COVERAGE_DEFICIT"
+
+    with pytest.raises(ValueError):
+        calculate_pipeline_coverage_ratio(-10.0, 100_000.0)
+    with pytest.raises(ValueError):
+        calculate_pipeline_coverage_ratio(100_000.0, 0.0)
+    with pytest.raises(ValueError):
+        calculate_pipeline_coverage_ratio(100_000.0, 50_000.0, 0.0)
 
 
 
