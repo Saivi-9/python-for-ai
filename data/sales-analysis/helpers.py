@@ -620,6 +620,48 @@ def calculate_sales_velocity(
     }
 
 
+def calculate_pipeline_coverage_ratio(
+    open_pipeline_value: Union[int, float],
+    remaining_quota: Union[int, float],
+    historical_win_rate_pct: Union[int, float] = 25.0,
+) -> Dict[str, Union[float, bool, str]]:
+    """Compute open pipeline coverage multiple against remaining quota and expected win-rate coverage."""
+    pipeline = round(float(open_pipeline_value), 2)
+    quota = round(float(remaining_quota), 2)
+    win_pct = float(historical_win_rate_pct)
+    if pipeline < 0.0:
+        raise ValueError("open_pipeline_value must be non-negative")
+    if quota <= 0.0:
+        raise ValueError("remaining_quota must be positive")
+    if not (0.0 < win_pct <= 100.0):
+        raise ValueError("historical_win_rate_pct must be in (0, 100]")
+
+    coverage_ratio = round(pipeline / quota, 2)
+    required_ratio = round(100.0 / win_pct, 2)
+    expected_bookings = round(pipeline * (win_pct / 100.0), 2)
+    expected_attainment_pct = round((expected_bookings / quota) * 100.0, 2)
+
+    if coverage_ratio >= required_ratio * 1.2:
+        health = "SURPLUS_COVERAGE"
+    elif coverage_ratio >= required_ratio:
+        health = "HEALTHY_COVERAGE"
+    elif coverage_ratio >= required_ratio * 0.7:
+        health = "TIGHT_COVERAGE"
+    else:
+        health = "COVERAGE_DEFICIT"
+
+    return {
+        "open_pipeline_value": pipeline,
+        "remaining_quota": quota,
+        "coverage_ratio": coverage_ratio,
+        "required_coverage_ratio": required_ratio,
+        "expected_bookings": expected_bookings,
+        "expected_quota_attainment_pct": expected_attainment_pct,
+        "meets_required_coverage": coverage_ratio >= required_ratio,
+        "coverage_health": health,
+    }
+
+
 
 
 
